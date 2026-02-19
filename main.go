@@ -12,14 +12,14 @@ package yara
 */
 import "C"
 
-func init() {
-	if err := initialize(); err != nil {
-		panic(err)
-	}
+type YaraInitializer struct {
 }
 
-// Prepares the library to be used.
-func initialize() error {
+func NewYaraInitializer() *YaraInitializer {
+	return &YaraInitializer{}
+}
+
+func (y *YaraInitializer) Init() error {
 	return newError(C.yr_initialize())
 }
 
@@ -32,7 +32,8 @@ func initialize() error {
 //
 // A good practice is calling Finalize as a deferred function in the
 // program's main function:
-//     defer yara.Finalize()
-func Finalize() error {
+//
+//	defer yara.NewYaraInitializer().Finalize()
+func (y *YaraInitializer) Finalize() error {
 	return newError(C.yr_finalize())
 }
