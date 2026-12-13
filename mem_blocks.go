@@ -11,8 +11,9 @@ package yara
 
 int scanCallbackFunc(YR_SCAN_CONTEXT*, int, void*, void*);
 
-uint8_t* memoryBlockFetch(YR_MEMORY_BLOCK*);
-uint8_t* memoryBlockFetchNull(YR_MEMORY_BLOCK*);
+typedef const uint8_t goyara_const_uint8_t;
+const uint8_t* memoryBlockFetch(YR_MEMORY_BLOCK*);
+const uint8_t* memoryBlockFetchNull(YR_MEMORY_BLOCK*);
 
 YR_MEMORY_BLOCK* memoryBlockIteratorFirst(YR_MEMORY_BLOCK_ITERATOR*);
 YR_MEMORY_BLOCK* memoryBlockIteratorNext(YR_MEMORY_BLOCK_ITERATOR*);
@@ -109,7 +110,7 @@ type MemoryBlock struct {
 // It is called from YARA code.
 //
 //export memoryBlockFetch
-func memoryBlockFetch(cblock *C.YR_MEMORY_BLOCK) *C.uint8_t {
+func memoryBlockFetch(cblock *C.YR_MEMORY_BLOCK) *C.goyara_const_uint8_t {
 	c := ((*cgoHandle)(cblock.context)).Value().(*memoryBlockIteratorContainer)
 	c.realloc(int(cblock.size))
 	c.MemoryBlock.FetchData(c.buf)
@@ -120,7 +121,7 @@ func memoryBlockFetch(cblock *C.YR_MEMORY_BLOCK) *C.uint8_t {
 // It is called from YARA code.
 //
 //export memoryBlockFetchNull
-func memoryBlockFetchNull(*C.YR_MEMORY_BLOCK) *C.uint8_t { return nil }
+func memoryBlockFetchNull(*C.YR_MEMORY_BLOCK) *C.goyara_const_uint8_t { return nil }
 
 // memoryBlockIteratorCommon turns a MemoryBlock into a YR_MEMORY_BLOCK
 // structure that is used by YARA internally.

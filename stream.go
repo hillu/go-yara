@@ -13,6 +13,7 @@ import (
 )
 
 // #include <string.h>
+// typedef const void goyara_const_void;
 import "C"
 
 //export streamRead
@@ -49,14 +50,14 @@ func writeFull(w io.Writer, buf []byte) (n int, err error) {
 }
 
 //export streamWrite
-func streamWrite(ptr unsafe.Pointer, size, nmemb C.size_t, userData unsafe.Pointer) C.size_t {
+func streamWrite(ptr *C.goyara_const_void, size, nmemb C.size_t, userData unsafe.Pointer) C.size_t {
 	if size == 0 || nmemb == 0 {
 		return nmemb
 	}
 	writer := (*cgoHandle)(userData).Value().(io.Writer)
 	buf := make([]byte, 0)
 	hdr := (*reflect.SliceHeader)(unsafe.Pointer(&buf))
-	hdr.Data = uintptr(ptr)
+	hdr.Data = uintptr(unsafe.Pointer(ptr))
 	hdr.Len = int(size * nmemb)
 	hdr.Cap = hdr.Len
 	s := int(size)
