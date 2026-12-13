@@ -20,9 +20,11 @@ static const char* rule_namespace(YR_RULE* r) {
 	return r->ns->name;
 }
 
-void compilerCallback(int, char*, int, YR_RULE*, char*, void*);
-char* includeCallback(char*, char*, char*, void*);
-void freeCallback(char*, void*);
+typedef const char goyara_const_char;
+typedef const YR_RULE goyara_const_rule;
+void compilerCallback(int, const char*, int, const YR_RULE*, const char*, void*);
+const char* includeCallback(const char*, const char*, const char*, void*);
+void freeCallback(const char*, void*);
 */
 import "C"
 import (
@@ -35,7 +37,7 @@ import (
 )
 
 //export compilerCallback
-func compilerCallback(errorLevel C.int, filename *C.char, linenumber C.int, rule *C.YR_RULE, message *C.char, userData unsafe.Pointer) {
+func compilerCallback(errorLevel C.int, filename *C.goyara_const_char, linenumber C.int, rule *C.goyara_const_rule, message *C.goyara_const_char, userData unsafe.Pointer) {
 	c := cgoHandle(*(*uintptr)(userData)).Value().(*Compiler)
 	var text string
 	if rule != nil {
@@ -252,7 +254,7 @@ func (c *Compiler) GetRules() (*Rules, error) {
 }
 
 //export includeCallback
-func includeCallback(name, filename, namespace *C.char, userData unsafe.Pointer) *C.char {
+func includeCallback(name, filename, namespace *C.goyara_const_char, userData unsafe.Pointer) *C.goyara_const_char {
 	callbackFunc := cgoHandle(*(*uintptr)(userData)).Value().(CompilerIncludeFunc)
 	if buf := callbackFunc(
 		C.GoString(name), C.GoString(filename), C.GoString(namespace),
@@ -271,7 +273,7 @@ func includeCallback(name, filename, namespace *C.char, userData unsafe.Pointer)
 }
 
 //export freeCallback
-func freeCallback(callbackResultPtr *C.char, userData unsafe.Pointer) {
+func freeCallback(callbackResultPtr *C.goyara_const_char, userData unsafe.Pointer) {
 	if callbackResultPtr != nil {
 		C.free(unsafe.Pointer(callbackResultPtr))
 	}

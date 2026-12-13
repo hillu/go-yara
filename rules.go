@@ -11,7 +11,7 @@ package yara
 #include "compat.h"
 
 size_t streamRead(void* ptr, size_t size, size_t nmemb, void* user_data);
-size_t streamWrite(void* ptr, size_t size, size_t nmemb, void* user_data);
+size_t streamWrite(const void* ptr, size_t size, size_t nmemb, void* user_data);
 
 int scanCallbackFunc(YR_SCAN_CONTEXT*, int, void*, void*);
 */
